@@ -362,6 +362,8 @@ export interface Entry<T = Target, Workspace = viewerRef.Workspace> {
   section: SectionKind | null;
   /** A new agent waiting for its first prompt, held in working. */
   starting: boolean;
+  /** Companion program status set through `pane.status`, not an agent provider. */
+  companion: boolean;
   starred: boolean;
   /** The server pane behind a compact link, labelled as its tab appears in the tab bar. */
   link_pane?: { pane: viewerRef.Pane; label: string };
@@ -400,6 +402,7 @@ export function entry<const T = Target, Workspace = viewerRef.Workspace>(
     notes: 0,
     section: null,
     starting: false,
+    companion: false,
     starred: false,
     compact: false,
     ...fields,
@@ -424,6 +427,8 @@ export function rowDetail(e: Data, now_ms: number | null = Date.now()): string {
   }
   if (compacting) return i18n.t`Compacting…`;
   if (waiting) return i18n.t`Waiting on agents`;
+  // Companion pane statuses show their own line in any state.
+  if (e.companion && e.activity.length > 0) return e.activity;
   switch (e.state) {
     case "working":
       return e.activity;
@@ -440,6 +445,7 @@ export function rowDetail(e: Data, now_ms: number | null = Date.now()): string {
 /** The corgi on an agent row's second line, at the sidebar's corgi
  * `intensity`, in a row with `room` columns for it. */
 export function corgiMode(e: Data, intensity: number, room = Infinity): corgiAnimation.Mode {
+  if (e.companion) return "content";
   const compacting = e.state === "working" && e.compacting,
     waiting = e.state === "working" && e.subagents.waiting && !compacting;
   // Narrow rows keep the text; the pile beside it still moves.
@@ -450,6 +456,7 @@ export function corgiMode(e: Data, intensity: number, room = Infinity): corgiAni
 }
 /** The glyph before an agent row's second line; `corgi watch --json` reports it. */
 export function activityKind(e: Data, intensity: number): corgiAnimation.Activity {
+  if (e.companion) return e.state === "working" ? "thinking" : "none";
   const compacting = e.state === "working" && e.compacting;
   if ((e.state === "working" && e.subagents.waiting && !compacting) || retrying(e)) return "waiting";
   if (e.tool_active && (e.state === "working" || e.state === "blocked")) return "tool";

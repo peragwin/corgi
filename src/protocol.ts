@@ -157,6 +157,7 @@ export const operations = [
   "pane.paste",
   "pane.idle",
   "pane.agent",
+  "pane.status",
   "pane.view",
   "conversation.list",
   "conversation.acknowledge",
@@ -891,6 +892,15 @@ const requests = {
   "pane.paste": { pane: "u32", text: ["?string", null], image: ["?image", null] },
   "pane.idle": { workspace: ["u32", 0], cwd: ["string", ""], first: ["bool", false] },
   "pane.agent": { pane: "u32", provider: ["?provider", null], owner: "i32" },
+  "pane.status": {
+    pane: "u32",
+    clear: ["bool", false],
+    state: ["?idle|working|blocked", null],
+    attention: ["?none|finished|needs_input", null],
+    text: ["string", ""],
+    name: ["string", ""],
+    owner: "i32",
+  },
   // `corgi __view` names the file its pane's viewers show in its place, or
   // with no path takes the pane back; see file_pane.ts.
   "pane.view": {
@@ -908,6 +918,7 @@ const requests = {
     binding: ["?u64", null],
     conversation: ["?u32", null],
     attention_at: ["?i64", null],
+    status_at: ["?i64", null],
   },
   "pane.mark_unread": {
     pane: "u32",
@@ -1168,6 +1179,7 @@ export interface ReplyPayloads {
   "viewer.list": Ok & { viewers: ViewerInfo[] };
   "viewer.image": Ok & { data: string | null };
   "pane.agent": Ok;
+  "pane.status": Ok;
   "pane.view": Ok;
   "pane.paste": Ok & { pasted: boolean };
   "pane.idle": Ok & { panes: { pane: number; tab: number; workspace: number; cwd: string }[] };
